@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""End-to-end verification suite for all 19 video-studio-skills.
+"""End-to-end verification suite for all 20 video-studio-skills.
 
 Checks:
-1. Skill metadata (SKILL.md YAML frontmatter, name match, description) for all 19 skills
+1. Skill metadata (SKILL.md YAML frontmatter, name match, description) for all 20 skills
 2. Python & JS syntax across all scripts and engines
-3. Live Playwright rendering of PNG snapshots for all 13 build.py skills (GSAP + Three.js/WebGL)
-4. Full MP4 video render + ffprobe verification on representative 2D (GSAP) and 3D (Three.js) skills
+3. Live Playwright rendering of PNG snapshots for all 14 build.py skills (GSAP + Three.js/WebGL)
+4. Full MP4 video render + ffprobe verification on representative 2D (GSAP), 3D (Three.js), and retention-polish post-processing
 5. Live Playwright rendering of stills for stick-figure and zach-d-films engines
 6. Validation of zach-3d-films alias, cartoon-3d-short templates/scripts, upgrade, and video-studio catalog
 """
@@ -39,6 +39,7 @@ EXPECTED_SKILLS = [
     "minecraft",
     "minimalistic-graphics",
     "ps2",
+    "retention-polish",
     "roblox",
     "sims",
     "stick-figure",
@@ -61,6 +62,7 @@ BUILD_SKILLS: dict[str, tuple[dict, str]] = {
     "minecraft": ({}, "2.9"),
     "minimalistic-graphics": ({}, "2.2,3.5"),
     "ps2": ({}, "1.7,3.4"),
+    "retention-polish": ({}, "1.0,2.1,3.7,5.8,8.1"),
     "roblox": ({}, "2.6"),
     "sims": ({}, "2.6"),
     "vox": ({}, "2.6"),
@@ -93,7 +95,7 @@ def run_cmd(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> sub
 
 
 def verify_metadata() -> None:
-    print("==> [1/6] Verifying SKILL.md metadata for all 19 skills...")
+    print("==> [1/6] Verifying SKILL.md metadata for all 20 skills...")
     found = sorted(p.name for p in SKILLS_DIR.iterdir() if p.is_dir())
     if found != sorted(EXPECTED_SKILLS):
         fail(f"Skill list mismatch. Expected {sorted(EXPECTED_SKILLS)}, got {found}")
@@ -114,7 +116,7 @@ def verify_metadata() -> None:
         if not dm or len(dm.group(1).strip()) < 20:
             fail(f"Missing/short description in {skill_md}")
 
-    # Ensure video-studio references all 18 other skills
+    # Ensure video-studio references all 19 other skills
     vs_text = (SKILLS_DIR / "video-studio" / "SKILL.md").read_text(encoding="utf-8")
     for name in EXPECTED_SKILLS:
         if name != "video-studio" and name not in vs_text:
@@ -141,7 +143,7 @@ def verify_syntax() -> None:
 
 
 def verify_build_skills(out_root: Path) -> None:
-    print("==> [3/6] Rendering live Playwright snapshots for all 13 build.py skills...")
+    print("==> [3/6] Rendering live Playwright snapshots for all 14 build.py skills...")
     for skill, (spec_data, snap_times) in BUILD_SKILLS.items():
         work = out_root / skill
         work.mkdir(parents=True, exist_ok=True)
@@ -169,7 +171,8 @@ def verify_build_skills(out_root: Path) -> None:
 
 
 def verify_full_videos(out_root: Path) -> None:
-    print("==> [4/6] Rendering full MP4 videos (2D GSAP + 3D Three.js) and checking with ffprobe...")
+    print("==> [4/6] Rendering full MP4 videos (2D GSAP + 3D Three.js + retention-polish) and checking with ffprobe...")
+    rendered: dict[str, Path] = {}
     for skill, spec_data in [
         ("dan-koe", {"depth": 6}),
         ("minecraft", {}),
@@ -210,6 +213,48 @@ def verify_full_videos(out_root: Path) -> None:
         if info["codec_name"] != "h264" or info["width"] != 1080 or info["height"] != 1920:
             fail(f"{skill} video stream unexpected: {info}")
         print(f"    OK: {skill}.mp4 verified ({info['codec_name']} {info['width']}x{info['height']}, {mp4.stat().st_size // 1024} KB)")
+        rendered[skill] = mp4
+
+    # Verify retention-polish/polish.py (Risers + Impacts + Keyframes) on a real rendered MP4
+    rp_work = out_root / "video_retention_polish"
+    rp_work.mkdir(parents=True, exist_ok=True)
+    polished_mp4 = rp_work / "dan_koe_polished.mp4"
+    run_cmd(
+        [
+            sys.executable,
+            str(SKILLS_DIR / "retention-polish" / "polish.py"),
+            str(rendered["dan-koe"]),
+            "--preset",
+            "viral",
+            "--out",
+            str(polished_mp4),
+        ],
+        cwd=rp_work,
+    )
+    probe_rp = run_cmd(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_streams",
+            "-of",
+            "json",
+            str(polished_mp4),
+        ],
+        cwd=rp_work,
+    )
+    streams = json.loads(probe_rp.stdout)["streams"]
+    v_s = next((s for s in streams if s["codec_type"] == "video"), None)
+    a_s = next((s for s in streams if s["codec_type"] == "audio"), None)
+    if not v_s or v_s["codec_name"] != "h264" or v_s["width"] != 1080 or v_s["height"] != 1920:
+        fail(f"retention-polish video stream unexpected: {v_s}")
+    if not a_s or a_s["codec_name"] != "aac" or int(a_s["channels"]) != 2:
+        fail(f"retention-polish audio stream unexpected: {a_s}")
+    print(
+        f"    OK: retention-polish polish.py verified "
+        f"({v_s['codec_name']} {v_s['width']}x{v_s['height']} + {a_s['codec_name']} {a_s['channels']}ch, "
+        f"{polished_mp4.stat().st_size // 1024} KB)"
+    )
 
 
 def verify_story_engines(out_root: Path) -> None:
@@ -314,7 +359,7 @@ def main() -> None:
             verify_full_videos(out_root)
             verify_story_engines(out_root)
             verify_remaining_skills()
-    print("\nALL 19 ANIMATION SKILLS PASSED VERIFICATION!")
+    print("\nALL 20 ANIMATION SKILLS PASSED VERIFICATION!")
 
 
 if __name__ == "__main__":
