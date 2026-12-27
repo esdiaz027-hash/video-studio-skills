@@ -1,21 +1,21 @@
 ---
 name: video-studio
-description: All-in-one video creation, animation, and 3D visual upgrade studio combining all 18 video skills (cartoon-3d-short, zach-d-films, zach-3d-films, stick-figure, vox, kurzgesagt, anthropic, breakdown, map-route, graph, dan-koe, minimalistic-graphics, minecraft, roblox, low-poly, ps2, sims, and the 10-pass 3D upgrade pipeline). Use when the user runs /video-studio or asks to create, edit, combine, or upgrade any animated short, reel, explainer, motion graphic, or 3D video.
+description: All-in-one video creation, animation, open-source audio/voice AI, and 3D visual upgrade studio combining 23 sub-skills (cartoon-3d-short, zach-d-films, zach-3d-films, stick-figure, vox, kurzgesagt, anthropic, breakdown, map-route, graph, dan-koe, minimalistic-graphics, minecraft, roblox, low-poly, ps2, sims, upgrade, voice-studio, dialogue-studio, sfx-foley, music-score, and audio-master). Use when the user runs /video-studio or asks to create, edit, voice, score, combine, or upgrade any animated short, reel, explainer, motion graphic, or 3D video.
 ---
-# Video Studio — Unified Video & Animation Skill
+# Video Studio — Unified Video, Animation & Audio AI Skill
 
-This master skill unifies all 18 video, animation, and 3D upgrade skills into a single workflow.
+This master skill unifies all 23 animation, open-source audio/voice AI, and 3D upgrade skills into a single workflow.
 
 ## How to Use This Skill
 
 1. **Identify the style(s)** from the user's request (or suggest the best fit if they haven't picked one).
-2. **Load the exact sub-skill** by calling `lookup_skill` (or `lookup_skills` for mashups) on the matching skill name(s) below so you get all exact templates, shaders, render pipelines, and QA rules.
-3. **Execute the pipeline** end-to-end (script, voice/timings if applicable, 3D/2D scene, audio/SFX, render, and QA).
+2. **Load the exact sub-skill(s)** by calling `lookup_skill` (or `lookup_skills` for audiovisual pipelines and mashups) on the matching skill name(s) below so you get all exact templates, shaders, audio engines, render pipelines, and QA rules.
+3. **Execute the pipeline** end-to-end (script → voice/dialogue via `voice-studio`/`dialogue-studio` → 3D/2D scene → SFX & music via `sfx-foley`/`music-score` → broadcast mix & mux via `audio-master` → QA).
 4. **Optional Cinematic Upgrade:** If the user asks to "upgrade", "make it cinematic", or adds `+ upgrade`, chain the `upgrade` skill's 10-pass visual pipeline on the resulting 3D scene.
 
 ---
 
-## Complete Style Catalog (18 Skills)
+## Complete Skill Catalog (23 Sub-Skills)
 
 ### 1. Story & Explainer Shorts (Voiceover + Full Scenes)
 | Command / Mode | Skill Name | Best For |
@@ -50,11 +50,22 @@ This master skill unifies all 18 video, animation, and 3D upgrade skills into a 
 |---|---|---|
 | `upgrade` | `upgrade` | 10-pass cinematic visual upgrade for any 3D scene (Noise Displacement, Procedural Modeling, Instanced Foliage, PBR Materials, Shadow Mapping, Water Shader, Volumetric Light, Sky Lighting, Particle Systems, Bloom + Color Grading). |
 
+### 5. Free Open-Source Audio, Voice & Sound Design AI
+| Command / Mode | Skill Name | Best For |
+|---|---|---|
+| `voice-studio` | `voice-studio` | Multi-engine open-source AI narration, voice design & voice cloning (Pocket TTS on CPU, Qwen3-TTS, VoxCPM2 48kHz, Kokoro-82M blending) + word alignment, SRT & lip-sync curves. |
+| `dialogue-studio` | `dialogue-studio` | Multi-speaker character conversations & emotional voice acting (Dia2 `[S1]`/`[S2]` with laughs/gasps, or multi-cast Qwen3/Pocket/Kokoro) + stereo pan & per-character lip-sync. |
+| `sfx-foley` | `sfx-foley` | AI sound effects & frame-synchronized video-to-audio foley (MMAudio MIT video-to-audio, TangoFlux 44.1kHz stereo text-to-SFX, plus zero-GPU procedural foley synth). |
+| `music-score` | `music-score` | AI background music & style-matched underscores (ACE-Step 1.5 MIT + built-in CPU procedural composer) with presets for every animation style + `beats.json` beat grid. |
+| `audio-master` | `audio-master` | Broadcast audio mixing, sidechain auto-ducking of music under voice, speech denoising (DeepFilterNet3/FFmpeg), Demucs stems, lip-sync/beat extraction, `-14 LUFS` mastering & MP4 muxing. |
+
 ---
 
-## Multi-Style Mashups & Workflows
+## Multi-Style Mashups & Audiovisual Workflows
 
 - **Single style:** `/video-studio <style> <topic>` → load `<style>` and build the video.
+- **Full Audiovisual Short:** `/video-studio <style> <topic> + voice-studio + sfx-foley + music-score + audio-master` → generate AI voiceover + lip-sync, render visual shots, add synchronized SFX and style-matched underscore, and master/mux to `-14 LUFS` MP4.
+- **Two-Character Skit:** `/video-studio <style> <topic> + dialogue-studio + sfx-foley + audio-master` → Dia2 or multi-cast dialogue with per-character mouth animation curves.
 - **Style + Upgrade:** `/video-studio <style> <topic> + upgrade` → build in `<style>`, then apply `upgrade`.
 - **Hybrid:** `/video-studio combine <styleA> + <styleB> for <topic>` → call `lookup_skills` on both and blend their visual/narrative elements.
-- **Help / List:** `/video-studio list` → display the table of all 18 styles and example prompts.
+- **Help / List:** `/video-studio list` → display the table of all 23 sub-skills and example prompts.

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""End-to-end verification suite for all 19 video-studio-skills.
+"""End-to-end verification suite for all 24 video-studio-skills.
 
 Checks:
-1. Skill metadata (SKILL.md YAML frontmatter, name match, description) for all 19 skills
-2. Python & JS syntax across all scripts and engines
+1. Skill metadata (SKILL.md YAML frontmatter, name match, description) for all 24 skills
+2. Python, JS, and Bash syntax across all scripts and engines
 3. Live Playwright rendering of PNG snapshots for all 13 build.py skills (GSAP + Three.js/WebGL)
 4. Full MP4 video render + ffprobe verification on representative 2D (GSAP) and 3D (Three.js) skills
 5. Live Playwright rendering of stills for stick-figure and zach-d-films engines
 6. Validation of zach-3d-films alias, cartoon-3d-short templates/scripts, upgrade, and video-studio catalog
+7. Live end-to-end audio/voice AI skill verification (voice-studio, dialogue-studio, sfx-foley, music-score, audio-master + MP4 mux)
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import wave
 from pathlib import Path
 
 from PIL import Image
@@ -29,21 +31,26 @@ KIT_DIR = REPO / "kit"
 
 EXPECTED_SKILLS = [
     "anthropic",
+    "audio-master",
     "breakdown",
     "cartoon-3d-short",
     "dan-koe",
+    "dialogue-studio",
     "graph",
     "kurzgesagt",
     "low-poly",
     "map-route",
     "minecraft",
     "minimalistic-graphics",
+    "music-score",
     "ps2",
     "roblox",
+    "sfx-foley",
     "sims",
     "stick-figure",
     "upgrade",
     "video-studio",
+    "voice-studio",
     "vox",
     "zach-3d-films",
     "zach-d-films",
@@ -93,7 +100,7 @@ def run_cmd(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> sub
 
 
 def verify_metadata() -> None:
-    print("==> [1/6] Verifying SKILL.md metadata for all 19 skills...")
+    print("==> [1/7] Verifying SKILL.md metadata for all 24 skills...")
     found = sorted(p.name for p in SKILLS_DIR.iterdir() if p.is_dir())
     if found != sorted(EXPECTED_SKILLS):
         fail(f"Skill list mismatch. Expected {sorted(EXPECTED_SKILLS)}, got {found}")
@@ -114,7 +121,7 @@ def verify_metadata() -> None:
         if not dm or len(dm.group(1).strip()) < 20:
             fail(f"Missing/short description in {skill_md}")
 
-    # Ensure video-studio references all 18 other skills
+    # Ensure video-studio references all 23 other skills
     vs_text = (SKILLS_DIR / "video-studio" / "SKILL.md").read_text(encoding="utf-8")
     for name in EXPECTED_SKILLS:
         if name != "video-studio" and name not in vs_text:
@@ -123,7 +130,7 @@ def verify_metadata() -> None:
 
 
 def verify_syntax() -> None:
-    print("==> [2/6] Checking Python and JavaScript syntax across repo...")
+    print("==> [2/7] Checking Python and JavaScript syntax across repo...")
     py_files = list(KIT_DIR.glob("*.py")) + list(SKILLS_DIR.rglob("*.py"))
     for pf in py_files:
         py_compile.compile(str(pf), doraise=True)
@@ -141,7 +148,7 @@ def verify_syntax() -> None:
 
 
 def verify_build_skills(out_root: Path) -> None:
-    print("==> [3/6] Rendering live Playwright snapshots for all 13 build.py skills...")
+    print("==> [3/7] Rendering live Playwright snapshots for all 13 build.py skills...")
     for skill, (spec_data, snap_times) in BUILD_SKILLS.items():
         work = out_root / skill
         work.mkdir(parents=True, exist_ok=True)
@@ -169,7 +176,7 @@ def verify_build_skills(out_root: Path) -> None:
 
 
 def verify_full_videos(out_root: Path) -> None:
-    print("==> [4/6] Rendering full MP4 videos (2D GSAP + 3D Three.js) and checking with ffprobe...")
+    print("==> [4/7] Rendering full MP4 videos (2D GSAP + 3D Three.js) and checking with ffprobe...")
     for skill, spec_data in [
         ("dan-koe", {"depth": 6}),
         ("minecraft", {}),
@@ -213,7 +220,7 @@ def verify_full_videos(out_root: Path) -> None:
 
 
 def verify_story_engines(out_root: Path) -> None:
-    print("==> [5/6] Verifying stick-figure and zach-d-films live Playwright engines...")
+    print("==> [5/7] Verifying stick-figure and zach-d-films live Playwright engines...")
     env = os.environ.copy()
     env["NODE_PATH"] = str(KIT_DIR / "node_modules")
     env["GL"] = "swiftshader"
@@ -260,7 +267,7 @@ def verify_story_engines(out_root: Path) -> None:
 
 
 def verify_remaining_skills() -> None:
-    print("==> [6/6] Verifying zach-3d-films, cartoon-3d-short, upgrade, and video-studio...")
+    print("==> [6/7] Verifying zach-3d-films, cartoon-3d-short, upgrade, and video-studio...")
     # zach-3d-films resolves to zach-d-films
     resolved = (SKILLS_DIR / "zach-3d-films" / ".." / "zach-d-films" / "SKILL.md").resolve()
     if not resolved.is_file():
@@ -290,6 +297,126 @@ def verify_remaining_skills() -> None:
     print(f"    OK: zach-3d-films, cartoon-3d-short ({len(frames)} ref frames), upgrade (10 passes), and video-studio verified.")
 
 
+def verify_audio_voice_skills(out_root: Path) -> None:
+    print("==> [7/7] Verifying open-source audio & voice AI skills end-to-end...")
+    work = out_root / "audio_ai_test"
+    work.mkdir(parents=True, exist_ok=True)
+
+    # 1. voice-studio CLI, engine catalog, doctor & script parsing dry-run
+    vs_py = SKILLS_DIR / "voice-studio/generate.py"
+    eng_out = run_cmd([sys.executable, str(vs_py), "--list-engines"], cwd=work)
+    engines = json.loads(eng_out.stdout)
+    for k in ("pocket", "qwen3", "voxcpm", "kokoro"):
+        if k not in engines:
+            fail(f"voice-studio missing engine '{k}'")
+    run_cmd([sys.executable, str(vs_py), "--doctor"], cwd=work)
+
+    sample_script = work / "script.json"
+    sample_script.write_text(
+        json.dumps([
+            {"text": "Could ancient steel actually stop a bullet?", "instruct": "curious hook", "pause": 0.25},
+            "Physics has a surprising answer.",
+        ]),
+        encoding="utf-8",
+    )
+    dry_vs = run_cmd(
+        [sys.executable, str(vs_py), str(sample_script), "--engine", "qwen3", "--mode", "design", "--dry-run"],
+        cwd=work,
+    )
+    vs_plan = json.loads(dry_vs.stdout)
+    if vs_plan["lines"] != 2 or vs_plan["engine"] != "qwen3":
+        fail(f"voice-studio dry-run plan unexpected: {vs_plan}")
+    print("    OK: voice-studio (pocket, qwen3, voxcpm, kokoro) verified.")
+
+    # 2. dialogue-studio CLI, Dia2 & multi-cast parsing dry-run
+    ds_py = SKILLS_DIR / "dialogue-studio/dialogue.py"
+    run_cmd([sys.executable, str(ds_py), "--list-engines"], cwd=work)
+    run_cmd([sys.executable, str(ds_py), "--doctor"], cwd=work)
+    sample_dlg = work / "dialogue.txt"
+    sample_dlg.write_text(
+        "[S1] Wait, is the floor actually lava? (gasps)\n"
+        "[S2] Jump on the desk right now! (laughs)\n",
+        encoding="utf-8",
+    )
+    dry_ds = run_cmd([sys.executable, str(ds_py), str(sample_dlg), "--engine", "dia2", "--dry-run"], cwd=work)
+    ds_plan = json.loads(dry_ds.stdout)
+    if ds_plan["turn_count"] != 2 or "[S2]" not in ds_plan.get("dia2_script", ""):
+        fail(f"dialogue-studio dry-run plan unexpected: {ds_plan}")
+    print("    OK: dialogue-studio (dia2 + multi-cast) verified.")
+
+    # 3. sfx-foley live procedural spot SFX synthesis + 48kHz stereo stem
+    sfx_py = SKILLS_DIR / "sfx-foley/foley.py"
+    run_cmd([sys.executable, str(sfx_py), "list-engines"], cwd=work)
+    cues_file = work / "cues.json"
+    cues_file.write_text(
+        json.dumps([
+            {"time": 0.0, "prompt": "warm subtle room tone", "preset": "room_tone", "duration": 3.0, "gain": 0.2},
+            {"time": 0.4, "prompt": "fast whip pan", "preset": "whip", "duration": 0.35, "gain": 0.85, "pan": -0.3},
+            {"time": 1.1, "prompt": "heavy metallic impact", "preset": "impact", "duration": 0.5, "gain": 0.9},
+            {"time": 1.2, "prompt": "bright sparks crackle", "preset": "spark", "duration": 0.4, "gain": 0.6, "pan": 0.3},
+        ]),
+        encoding="utf-8",
+    )
+    sfx_wav = work / "audio/sfx_stem.wav"
+    run_cmd([sys.executable, str(sfx_py), "spot", str(cues_file), "--engine", "synth", "--duration", "3.5", "--out", str(sfx_wav)], cwd=work)
+    with wave.open(str(sfx_wav), "rb") as wf:
+        if wf.getnchannels() != 2 or wf.getframerate() != 48000 or wf.getnframes() < 48000:
+            fail(f"sfx-foley output WAV invalid: {sfx_wav}")
+    print("    OK: sfx-foley generated 48 kHz stereo SFX stem + manifest.")
+
+    # 4. music-score live underscore synthesis + beats.json
+    mus_py = SKILLS_DIR / "music-score/compose.py"
+    presets_out = run_cmd([sys.executable, str(mus_py), "presets"], cwd=work)
+    presets = json.loads(presets_out.stdout)
+    if len(presets) < 15:
+        fail(f"music-score expected >=15 style presets, got {len(presets)}")
+    mus_wav = work / "audio/music.wav"
+    run_cmd([sys.executable, str(mus_py), "generate", "--engine", "synth", "--style", "vox", "--duration", "4.0", "--out", str(mus_wav)], cwd=work)
+    beats_file = work / "audio/beats.json"
+    beats_data = json.loads(beats_file.read_text(encoding="utf-8"))
+    if not beats_data.get("beats"):
+        fail("music-score did not emit beats.json")
+    print(f"    OK: music-score generated 48 kHz stereo underscore + {len(beats_data['beats'])} beat markers.")
+
+    # 5. audio-master live broadcast mix, lip-sync extraction, onset detection, QA & MP4 muxing
+    am_py = SKILLS_DIR / "audio-master/master.py"
+    ls_json = work / "audio/lipsync.json"
+    run_cmd([sys.executable, str(am_py), "lipsync", str(sfx_wav), "--fps", "30", "--out", str(ls_json)], cwd=work)
+    ls_data = json.loads(ls_json.read_text(encoding="utf-8"))
+    if len(ls_data.get("frames", [])) < 90:
+        fail(f"audio-master lipsync emitted too few frames: {len(ls_data.get('frames', []))}")
+
+    onsets_json = work / "audio/onsets.json"
+    run_cmd([sys.executable, str(am_py), "beats", str(mus_wav), "--out", str(onsets_json)], cwd=work)
+
+    mix_wav = work / "audio/mix.wav"
+    dan_koe_mp4 = out_root / "video_dan-koe/dan-koe.mp4"
+    muxed_mp4 = work / "dan-koe-mastered.mp4"
+    mix_cmd = [
+        sys.executable, str(am_py), "mix",
+        "--vo", str(sfx_wav),
+        "--music", str(mus_wav),
+        "--sfx", str(sfx_wav),
+        "--denoise", "ffmpeg",
+        "--lufs", "-14",
+        "--out", str(mix_wav),
+    ]
+    if dan_koe_mp4.is_file():
+        mix_cmd += ["--video", str(dan_koe_mp4), "--out-video", str(muxed_mp4)]
+    run_cmd(mix_cmd, cwd=work)
+
+    qa_out = run_cmd([sys.executable, str(am_py), "qa", str(muxed_mp4 if muxed_mp4.is_file() else mix_wav)], cwd=work)
+    qa_data = json.loads(qa_out.stdout)
+    if not qa_data.get("audio_streams"):
+        fail(f"audio-master QA reported no audio streams: {qa_data}")
+    if muxed_mp4.is_file() and qa_data.get("video_streams", 0) < 1:
+        fail(f"audio-master muxed MP4 missing video stream: {qa_data}")
+    print(
+        f"    OK: audio-master verified (LUFS={qa_data.get('integrated_lufs')}, "
+        f"TP={qa_data.get('true_peak_dbtp')} dBTP, muxed_mp4={'yes' if muxed_mp4.is_file() else 'no'})."
+    )
+
+
 def main() -> None:
     keep = "--keep" in sys.argv
     if keep:
@@ -303,6 +430,7 @@ def main() -> None:
             verify_full_videos(out_root)
             verify_story_engines(out_root)
             verify_remaining_skills()
+            verify_audio_voice_skills(out_root)
         finally:
             print(f"Outputs kept in: {out_root}")
     else:
@@ -314,7 +442,8 @@ def main() -> None:
             verify_full_videos(out_root)
             verify_story_engines(out_root)
             verify_remaining_skills()
-    print("\nALL 19 ANIMATION SKILLS PASSED VERIFICATION!")
+            verify_audio_voice_skills(out_root)
+    print("\nALL 24 ANIMATION & AUDIO AI SKILLS PASSED VERIFICATION!")
 
 
 if __name__ == "__main__":

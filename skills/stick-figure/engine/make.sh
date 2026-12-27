@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 # Build a stick-figure reel end to end: voice -> word timings -> music + SFX -> picture -> <reel>/<name>.mp4
-#   make.sh <reel-folder> [kokoro | elevenlabs | path/to/voiceover.mp3]
+#   make.sh <reel-folder> [kokoro | pocket | qwen3 | voxcpm | elevenlabs | path/to/voiceover.mp3]
 # Examples:
 #   make.sh ~/reels/pirate                 # reuse the voice already in audio/ (or the free Kokoro take)
-#   make.sh ~/reels/pirate kokoro          # new take in the free built-in voice
+#   make.sh ~/reels/pirate kokoro          # new take in the free built-in Kokoro voice
+#   make.sh ~/reels/pirate pocket          # new take via Kyutai Pocket TTS (CPU, MIT)
+#   make.sh ~/reels/pirate qwen3           # new take via Qwen3-TTS (Apache-2.0, GPU)
+#   make.sh ~/reels/pirate voxcpm          # new take via VoxCPM2 48kHz (Apache-2.0, GPU)
 #   make.sh ~/reels/pirate elevenlabs      # new ElevenLabs take (needs ELEVENLABS_API_KEY)
 #   make.sh ~/reels/pirate ~/take.mp3      # your own recording
 #   AUDIO_ONLY=1 make.sh ~/reels/pirate    # remix the sound only (reuses the last picture)
 set -euo pipefail
 ENGINE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KIT="$(cd "$ENGINE/../../../kit" && pwd)"
-DIR="$(cd "${1:?usage: make.sh <reel-folder> [kokoro|elevenlabs|file]}" && pwd)"
+VOICE_STUDIO="$(cd "$ENGINE/../../voice-studio" && pwd)"
+DIR="$(cd "${1:?usage: make.sh <reel-folder> [kokoro|pocket|qwen3|voxcpm|elevenlabs|file]}" && pwd)"
 VOICE="${2:-keep}"
 WORKERS="${WORKERS:-4}"
 PY="$KIT/.venv/bin/python"
@@ -23,6 +27,8 @@ echo "== voice: $VOICE"
 case "$VOICE" in
   keep)       [ -f audio/vo.wav ] || { [ -f audio/vo_kokoro.wav ] || "$PY" "$ENGINE/tools/tts_kokoro.py"; cp audio/vo_kokoro.wav audio/vo.wav; } ;;
   kokoro)     "$PY" "$ENGINE/tools/tts_kokoro.py"; cp audio/vo_kokoro.wav audio/vo.wav ;;
+  pocket|qwen3|voxcpm)
+              "$PY" "$VOICE_STUDIO/generate.py" script.json --engine "$VOICE" --out audio/vo.wav ;;
   elevenlabs) "$PY" "$ENGINE/tools/tts_elevenlabs.py" audio/vo_el.mp3
               ffmpeg -v error -y -i audio/vo_el.mp3 -ac 1 -ar 44100 audio/vo.wav ;;
   *)          ffmpeg -v error -y -i "$VOICE" -ac 1 -ar 44100 audio/vo.wav ;;

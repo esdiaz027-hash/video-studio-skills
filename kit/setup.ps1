@@ -1,6 +1,11 @@
 param(
-  [switch]$Voice
+  [switch]$Voice,
+  [switch]$VoicePro,
+  [switch]$AudioGpu
 )
+
+if ($AudioGpu) { $VoicePro = $true }
+if ($VoicePro) { $Voice = $true }
 
 $ErrorActionPreference = "Stop"
 $KIT = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -72,6 +77,15 @@ if ($Voice) {
     Invoke-WebRequest -Uri "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2" -OutFile $tarPath
     tar -xjf $tarPath -C $models
     Remove-Item -Force $tarPath
+  }
+
+  if ($VoicePro) {
+    Write-Host "==> Installing Kyutai Pocket TTS (MIT, CPU voice cloning)..."
+    & (Join-Path $venv "Scripts\pip.exe") install pocket-tts scipy
+  }
+  if ($AudioGpu) {
+    Write-Host "==> Installing GPU open-source audio AI stack (Qwen3-TTS, VoxCPM2, DeepFilterNet3)..."
+    & (Join-Path $venv "Scripts\pip.exe") install -U qwen-tts voxcpm deepfilternet
   }
 }
 

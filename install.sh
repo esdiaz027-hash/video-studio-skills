@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
-# Install all 19 video-studio-skills into an agent skills directory and set up the shared kit.
+# Install all 24 video-studio-skills into an agent skills directory and set up the shared kit.
 #
 # Usage:
 #   bash install.sh                              # Symlink into ~/.gemini/skills and run kit/setup.sh
 #   bash install.sh --target ~/.claude/skills    # Symlink into Claude Code skills folder
 #   bash install.sh --copy                       # Copy files (including sibling kit/) instead of symlinking
-#   bash install.sh --voice                      # Also install optional Kokoro TTS + Parakeet ASR models (~1 GB)
+#   bash install.sh --voice                      # Also install Kokoro TTS + Parakeet ASR models (~1 GB)
+#   bash install.sh --voice-pro                  # Also install Kyutai Pocket TTS (CPU voice cloning, MIT)
+#   bash install.sh --audio-gpu                  # Also install Qwen3-TTS, VoxCPM2 & DeepFilterNet3 (GPU)
 #   bash install.sh --skip-setup                 # Link/copy skills only without running kit/setup.sh
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="${HOME}/.gemini/skills"
 MODE="symlink"
-VOICE=0
+VOICE_FLAG=""
 SKIP_SETUP=0
 
 while [ $# -gt 0 ]; do
@@ -20,10 +22,12 @@ while [ $# -gt 0 ]; do
     --target)     TARGET="${2:?--target requires a path}"; shift 2 ;;
     --copy)       MODE="copy"; shift ;;
     --symlink)    MODE="symlink"; shift ;;
-    --voice)      VOICE=1; shift ;;
+    --voice)      VOICE_FLAG="--voice"; shift ;;
+    --voice-pro)  VOICE_FLAG="--voice-pro"; shift ;;
+    --audio-gpu)  VOICE_FLAG="--audio-gpu"; shift ;;
     --skip-setup) SKIP_SETUP=1; shift ;;
     -h|--help)
-      sed -n '2,10p' "$0"
+      sed -n '2,11p' "$0"
       exit 0
       ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
@@ -33,7 +37,7 @@ done
 mkdir -p "$TARGET"
 PARENT_DIR="$(cd "$TARGET/.." && pwd)"
 
-echo "==> Installing 19 animation skills into $TARGET (mode: $MODE)"
+echo "==> Installing 24 animation & audio AI skills into $TARGET (mode: $MODE)"
 for skill_dir in "$REPO"/skills/*/; do
   name="$(basename "$skill_dir")"
   dest="$TARGET/$name"
@@ -58,11 +62,11 @@ else
 fi
 
 if [ "$SKIP_SETUP" -eq 0 ]; then
-  if [ "$VOICE" -eq 1 ]; then
-    bash "$KIT_DIR/setup.sh" --voice
+  if [ -n "$VOICE_FLAG" ]; then
+    bash "$KIT_DIR/setup.sh" "$VOICE_FLAG"
   else
     bash "$KIT_DIR/setup.sh"
   fi
 fi
 
-echo "==> Done! All 19 skills are installed in $TARGET"
+echo "==> Done! All 24 skills are installed in $TARGET"
