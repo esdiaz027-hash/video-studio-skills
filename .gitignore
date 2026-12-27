@@ -24,6 +24,7 @@ stills/
 seg/
 out/
 .verify_out/
+.render-cache/
 
 # OS & editor files
 .DS_Store

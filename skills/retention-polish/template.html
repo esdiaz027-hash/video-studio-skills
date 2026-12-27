@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Inter';font-weight:500;src:url(fonts/inter-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;src:url(fonts/inter-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;src:url(fonts/inter-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:700;src:url(fonts/inter-tight-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:500;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0c10}
+#root{
+  position:relative;width:1080px;height:1920px;overflow:hidden;
+  background:#0b0c10;color:#fff;font-family:'Inter',sans-serif;
+}
+#bg-glow{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(640px 520px at 82% 72%, rgba(214,132,52,.22), transparent 72%),
+    radial-gradient(580px 580px at 18% 24%, rgba(34,229,104,.08), transparent 70%),
+    radial-gradient(960px 960px at 50% 50%, rgba(255,255,255,.02), rgba(0,0,0,.55) 85%);
+}
+#grid-bg{
+  position:absolute;inset:0;pointer-events:none;opacity:.16;
+  background-image:radial-gradient(rgba(255,255,255,.28) 1.5px, transparent 1.5px);
+  background-size:44px 44px;
+}
+
+/* Hook pill banner */
+#hook-pill{
+  position:absolute;left:50%;top:210px;transform:translate(-50%,0) scale(.92);
+  background:#ffffff;color:#101216;
+  padding:22px 46px;border-radius:999px;
+  font:700 48px/1.1 'Inter Tight',sans-serif;letter-spacing:-.02em;
+  box-shadow:0 20px 55px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.15);
+  white-space:nowrap;opacity:0;
+}
+
+/* Shared stage container */
+.stage{
+  position:absolute;left:90px;right:90px;top:360px;height:940px;
+  display:flex;flex-direction:column;align-items:center;
+  opacity:0;pointer-events:none;
+}
+
+/* Beat 0: Analytics Retention Card */
+.card-dark{
+  width:900px;background:linear-gradient(180deg,#1f222a 0%,#15171e 100%);
+  border:1.5px solid rgba(255,255,255,.11);border-radius:36px;
+  padding:46px 50px 44px;
+  box-shadow:0 36px 90px rgba(0,0,0,.65);
+}
+.views-row{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;
+}
+.views-left{display:flex;align-items:center;gap:20px}
+.views-num{
+  font:700 84px/1 'Inter Tight',sans-serif;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;color:#fff;
+}
+.retention-badge{
+  padding:10px 22px;border-radius:999px;font:600 24px/1 'Inter',sans-serif;
+  background:rgba(244,63,142,.16);color:#ff6ba9;border:1px solid rgba(244,63,142,.38);
+  white-space:nowrap;
+}
+.chart-wrap{position:relative;width:800px;height:430px}
+
+/* Beat 1: Riser Stereo Waveform */
+.wave-card{
+  width:860px;height:390px;border-radius:32px;position:relative;overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.6);
+}
+.riser-card{
+  background:linear-gradient(180deg,#12391c 0%,#0b2613 50%,#10371a 100%);
+  border:2px solid rgba(74,248,125,.42);
+  box-shadow:0 28px 90px rgba(34,229,104,.22), 0 30px 70px rgba(0,0,0,.6);
+}
+.impact-card{
+  background:linear-gradient(135deg,#21124a 0%,#131c4c 55%,#1b1044 100%);
+  border:2px solid rgba(139,108,255,.5);
+  box-shadow:0 28px 90px rgba(124,92,255,.28), 0 30px 70px rgba(0,0,0,.6);
+}
+.card-tag{
+  position:absolute;right:24px;top:18px;font:600 26px/1 'JetBrains Mono',monospace;
+  color:rgba(255,255,255,.78);
+}
+.ch-tag{
+  position:absolute;left:22px;font:700 22px/1 'JetBrains Mono',monospace;
+  color:rgba(255,255,255,.55);
+}
+.playhead{
+  position:absolute;top:0;bottom:0;width:4px;left:0;
+  background:#ffffff;box-shadow:0 0 18px #ffffff, 0 0 34px rgba(93,255,122,.9);
+}
+
+/* Step Checkmark Header */
+.step-row{
+  margin-top:54px;display:flex;align-items:center;justify-content:center;gap:28px;
+}
+.step-title{
+  font:700 76px/1 'Inter Tight',sans-serif;letter-spacing:-.025em;color:#fff;
+  text-shadow:0 8px 28px rgba(0,0,0,.65);
+}
+
+/* Mini Editor Timeline Strip under Risers */
+.timeline-strip{
+  margin-top:58px;width:860px;background:#151820;border:1.5px solid rgba(255,255,255,.11);
+  border-radius:24px;padding:20px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+.film-row{display:flex;gap:8px;height:92px;margin-bottom:14px;overflow:hidden;border-radius:12px}
+.film-tile{
+  flex:1;border-radius:10px;
+  background:linear-gradient(180deg,#527a57 0%,#3a6144 45%,#223b2a 100%);
+  border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden;
+}
+.film-tile::after{
+  content:'';position:absolute;left:34%;top:22%;width:32%;height:58%;border-radius:99px 99px 14px 14px;
+  background:rgba(16,22,18,.55);
+}
+.audio-bar-track{
+  height:56px;border-radius:12px;background:#0e2530;border:1px solid rgba(45,212,191,.35);
+  position:relative;overflow:hidden;
+}
+
+/* Viral Reel Cards under Impacts */
+.viral-row{
+  margin-top:56px;display:flex;gap:26px;width:860px;justify-content:center;
+}
+.viral-card{
+  width:264px;height:330px;border-radius:24px;position:relative;overflow:hidden;
+  border:1.5px solid rgba(255,255,255,.14);
+  box-shadow:0 24px 55px rgba(0,0,0,.55);
+  display:flex;flex-direction:column;justify-content:space-between;padding:24px;
+}
+.vc-1{background:linear-gradient(160deg,#2c2238 0%,#14161f 100%)}
+.vc-2{background:linear-gradient(160deg,#1e3447 0%,#101822 100%)}
+.vc-3{background:linear-gradient(160deg,#3d241c 0%,#16141a 100%)}
+.vc-label{font:700 24px/1.25 'Inter Tight',sans-serif;color:rgba(255,255,255,.88);text-transform:uppercase;letter-spacing:.02em}
+.vc-views{
+  display:inline-flex;align-items:center;gap:10px;align-self:flex-start;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(6px);
+  padding:10px 18px;border-radius:999px;font:700 28px/1 'Inter Tight',sans-serif;
+  border:1px solid rgba(255,255,255,.16);
+}
+
+/* Beat 3: Keyframes Transform HUD */
+.kf-grid{
+  width:900px;display:grid;grid-template-columns:1fr 1fr;gap:24px;
+}
+.kf-preview{
+  height:420px;border-radius:28px;background:#f5efe4;border:2px solid rgba(255,255,255,.16);
+  position:relative;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+.kf-inspector{
+  height:420px;border-radius:28px;background:#16181f;border:1.5px solid rgba(255,255,255,.12);
+  padding:30px 28px;display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+.insp-head{
+  display:flex;align-items:center;justify-content:space-between;
+  font:700 26px/1 'Inter',sans-serif;color:#fff;padding-bottom:16px;
+  border-bottom:1px solid rgba(255,255,255,.09);
+}
+.insp-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.insp-lbl{font:500 23px/1 'Inter',sans-serif;color:rgba(255,255,255,.68)}
+.insp-val{
+  font:600 24px/1 'JetBrains Mono',monospace;color:#fff;
+  background:#232733;padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.1);
+  min-width:118px;text-align:right;font-variant-numeric:tabular-nums;
+}
+.toggle-pill{
+  width:64px;height:34px;border-radius:999px;background:#14d8c4;position:relative;
+}
+.toggle-pill::after{
+  content:'';position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;
+}
+.kf-diamond-box{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:42px;height:42px;border-radius:10px;
+  border:2.5px solid #ff3b30;box-shadow:0 0 18px rgba(255,59,48,.55);
+}
+.kf-diamond{width:14px;height:14px;background:#14d8c4;transform:rotate(45deg)}
+.kf-timeline{
+  margin-top:26px;width:900px;background:#16181f;border:1.5px solid rgba(255,255,255,.12);
+  border-radius:24px;padding:24px 28px;position:relative;
+}
+.kf-clip-bar{
+  height:88px;border-radius:14px;background:linear-gradient(90deg,#1d4058,#235773);
+  border:1.5px solid rgba(56,189,248,.45);display:flex;align-items:flex-start;padding:14px 24px 0;
+  font:500 22px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,.90);position:relative;
+}
+.kf-clip-bar::after{
+  content:'';position:absolute;left:24px;right:24px;bottom:22px;height:2px;
+  background:rgba(20,216,196,.35);
+}
+.kf-marker{
+  position:absolute;bottom:14px;width:16px;height:16px;background:#14d8c4;
+  border:2px solid #0b0c10;transform:translateX(-50%) rotate(45deg);z-index:2;
+}
+
+/* Dynamic centered short-form caption */
+#caption-wrap{
+  position:absolute;left:0;right:0;bottom:250px;
+  display:flex;justify-content:center;pointer-events:none;
+}
+#caption{
+  font:700 54px/1.15 'Inter Tight',sans-serif;letter-spacing:-.02em;color:#ffffff;
+  text-align:center;text-shadow:0 6px 26px rgba(0,0,0,.85);
+  padding:14px 34px;border-radius:20px;background:rgba(12,14,18,.52);
+  border:1px solid rgba(255,255,255,.08);
+}
+
+/* Progress dots at bottom */
+#step-dots{
+  position:absolute;left:0;right:0;bottom:135px;
+  display:flex;justify-content:center;gap:18px;
+}
+.sdot{
+  width:14px;height:14px;border-radius:99px;background:rgba(255,255,255,.22);
+}
+
+/* Impact hit flash overlay */
+#hit-flash{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 42%, rgba(154,122,255,.36), transparent 68%);
+}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-fps="30" data-width="1080" data-height="1920">
+  <div id="bg-glow"></div>
+  <div id="grid-bg"></div>
+  <div id="hit-flash"></div>
+
+  <div id="hook-pill"></div>
+
+  <!-- BEAT 0: ANALYTICS RETENTION CARD -->
+  <div id="stage-0" class="stage">
+    <div class="card-dark">
+      <div class="views-row">
+        <div class="views-left">
+          <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <div id="views-num" class="views-num">479</div>
+        </div>
+        <div style="position:relative;height:46px;min-width:210px">
+          <div id="ret-badge-low" class="retention-badge" style="position:absolute;right:0;top:0">Low Retention</div>
+          <div id="ret-badge-high" class="retention-badge" style="position:absolute;right:0;top:0;opacity:0;background:rgba(34,229,104,.16);color:#4ade80;border-color:rgba(34,229,104,.42)">Viral Retention</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg width="800" height="430" viewBox="0 0 800 430">
+          <defs>
+            <linearGradient id="pinkArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f43f8e" stop-opacity="0.30"/>
+              <stop offset="100%" stop-color="#f43f8e" stop-opacity="0.0"/>
+            </linearGradient>
+            <linearGradient id="greenArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#22e568" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#22e568" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <!-- Gridlines -->
+          <line x1="88" y1="44" x2="778" y2="44" stroke="rgba(255,255,255,0.10)" stroke-width="2" stroke-dasharray="6 8"/>
+          <line x1="88" y1="196" x2="778" y2="196" stroke="rgba(255,255,255,0.10)" stroke-width="2" stroke-dasharray="6 8"/>
+          <line x1="88" y1="348" x2="778" y2="348" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+          <text x="14" y="52" fill="#8f96a6" font-size="24" font-family="Inter">100%</text>
+          <text x="26" y="204" fill="#8f96a6" font-size="24" font-family="Inter">50%</text>
+          <text x="54" y="356" fill="#8f96a6" font-size="24" font-family="Inter">0</text>
+          <text x="88" y="396" fill="#8f96a6" font-size="24" font-family="JetBrains Mono">0:00</text>
+          <text x="410" y="396" fill="#8f96a6" font-size="24" font-family="JetBrains Mono" text-anchor="middle">0:27</text>
+          <text id="axis-end" x="778" y="396" fill="#8f96a6" font-size="24" font-family="JetBrains Mono" text-anchor="end">0:54</text>
+
+          <!-- Low retention pink drop-off -->
+          <g id="low-curve-grp">
+            <path d="M88,48 C155,70 198,175 268,236 C345,296 445,322 570,334 C655,342 720,345 778,346 L778,348 L88,348 Z" fill="url(#pinkArea)"/>
+            <path id="pink-line" d="M88,48 C155,70 198,175 268,236 C345,296 445,322 570,334 C655,342 720,345 778,346" fill="none" stroke="#f43f8e" stroke-width="7" stroke-linecap="round"/>
+            <ellipse id="dip-circle" cx="350" cy="272" rx="112" ry="62" transform="rotate(-11 350 272)" fill="none" stroke="#ff3b30" stroke-width="6.5" stroke-linecap="round"/>
+          </g>
+
+          <!-- High retention green curve -->
+          <g id="high-curve-grp" opacity="0">
+            <path d="M88,48 C200,58 320,86 460,104 C595,120 695,128 778,136 L778,348 L88,348 Z" fill="url(#greenArea)"/>
+            <path id="green-line" d="M88,48 C200,58 320,86 460,104 C595,120 695,128 778,136" fill="none" stroke="#22e568" stroke-width="7.5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEAT 1: 1. RISERS -->
+  <div id="stage-1" class="stage">
+    <div class="wave-card riser-card">
+      <div class="card-tag">♪ STEREO</div>
+      <svg id="riser-svg" width="860" height="390" viewBox="0 0 860 390"></svg>
+      <div id="riser-playhead" class="playhead"></div>
+    </div>
+    <div class="step-row">
+      <svg width="84" height="84" viewBox="0 0 84 84">
+        <rect x="6" y="6" width="72" height="72" rx="18" fill="rgba(34,229,104,0.12)" stroke="#22e568" stroke-width="5.5"/>
+        <path id="chk-1" d="M24 44 L37 57 L61 29" fill="none" stroke="#22e568" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div id="step-title-1" class="step-title">1. Risers</div>
+    </div>
+    <div class="timeline-strip">
+      <div class="film-row">
+        <div class="film-tile"></div><div class="film-tile"></div><div class="film-tile"></div>
+        <div class="film-tile"></div><div class="film-tile"></div><div class="film-tile"></div>
+      </div>
+      <div class="audio-bar-track">
+        <svg id="mini-riser-svg" width="810" height="56" viewBox="0 0 810 56"></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEAT 2: 2. IMPACTS -->
+  <div id="stage-2" class="stage">
+    <div class="wave-card impact-card">
+      <div class="ch-tag" style="top:96px">L</div>
+      <div class="ch-tag" style="top:268px">R</div>
+      <div class="card-tag">IMPACT FX</div>
+      <svg id="impact-svg" width="860" height="390" viewBox="0 0 860 390"></svg>
+      <div id="impact-playhead" class="playhead" style="box-shadow:0 0 18px #fff, 0 0 34px rgba(139,108,255,.95)"></div>
+    </div>
+    <div class="step-row">
+      <svg width="84" height="84" viewBox="0 0 84 84">
+        <rect x="6" y="6" width="72" height="72" rx="18" fill="rgba(34,229,104,0.12)" stroke="#22e568" stroke-width="5.5"/>
+        <path id="chk-2" d="M24 44 L37 57 L61 29" fill="none" stroke="#22e568" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div id="step-title-2" class="step-title">2. Impacts</div>
+    </div>
+    <div class="viral-row">
+      <div id="vc-0" class="viral-card vc-1">
+        <div class="vc-label">Hook &amp; Cut<br>Audio Hit</div>
+        <div class="vc-views">▶ <span id="vc-v0">704K</span></div>
+      </div>
+      <div id="vc-1" class="viral-card vc-2">
+        <div class="vc-label">Mid-Video<br>Reset Peak</div>
+        <div class="vc-views">▶ <span id="vc-v1">20.7M</span></div>
+      </div>
+      <div id="vc-2" class="viral-card vc-3">
+        <div class="vc-label">Climax<br>Sub Drop</div>
+        <div class="vc-views">▶ <span id="vc-v2">33.1M</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEAT 3: 3. KEYFRAMES -->
+  <div id="stage-3" class="stage">
+    <div class="kf-grid">
+      <div class="kf-preview">
+        <svg width="438" height="420" viewBox="0 0 438 420">
+          <!-- subtle editor safe guides -->
+          <line x1="219" y1="0" x2="219" y2="420" stroke="rgba(16,18,22,0.09)" stroke-width="2" stroke-dasharray="6 6"/>
+          <line x1="0" y1="210" x2="438" y2="210" stroke="rgba(16,18,22,0.09)" stroke-width="2" stroke-dasharray="6 6"/>
+          <!-- Keyframe motion path -->
+          <path d="M96,310 Q210,110 342,152" fill="none" stroke="#ff7a2f" stroke-width="4" stroke-dasharray="8 8" opacity="0.75"/>
+          <rect x="89" y="303" width="14" height="14" transform="rotate(45 96 310)" fill="#14d8c4" stroke="#111" stroke-width="2"/>
+          <rect x="335" y="145" width="14" height="14" transform="rotate(45 342 152)" fill="#14d8c4" stroke="#111" stroke-width="2"/>
+          <!-- Animated hero circle -->
+          <g id="kf-orb" transform="translate(96,310) scale(1)">
+            <circle r="48" fill="#ff7a2f"/>
+            <circle r="58" fill="none" stroke="#14d8c4" stroke-width="3" stroke-dasharray="6 6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="kf-inspector">
+        <div class="insp-head">
+          <span>Transform</span>
+          <div class="kf-diamond-box"><div class="kf-diamond"></div></div>
+        </div>
+        <div class="insp-row">
+          <span class="insp-lbl">Scale</span>
+          <span id="kf-scale-val" class="insp-val">100%</span>
+        </div>
+        <div class="insp-row">
+          <span class="insp-lbl">Uniform scale</span>
+          <div class="toggle-pill"></div>
+        </div>
+        <div class="insp-row">
+          <span class="insp-lbl">Position X</span>
+          <span id="kf-x-val" class="insp-val">0</span>
+        </div>
+        <div class="insp-row">
+          <span class="insp-lbl">Position Y</span>
+          <span id="kf-y-val" class="insp-val">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="kf-timeline">
+      <div class="kf-clip-bar">
+        <span id="kf-clip-name">Linked_Comp_02.mov</span>
+        <div class="kf-marker" style="left:16%"></div>
+        <div class="kf-marker" style="left:54%"></div>
+        <div class="kf-marker" style="left:86%"></div>
+      </div>
+      <div id="kf-playhead" class="playhead" style="top:14px;bottom:14px;left:28px;box-shadow:0 0 14px #fff"></div>
+    </div>
+
+    <div class="step-row">
+      <svg width="84" height="84" viewBox="0 0 84 84">
+        <rect x="6" y="6" width="72" height="72" rx="18" fill="rgba(34,229,104,0.12)" stroke="#22e568" stroke-width="5.5"/>
+        <path id="chk-3" d="M24 44 L37 57 L61 29" fill="none" stroke="#22e568" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div id="step-title-3" class="step-title">3. Keyframes</div>
+    </div>
+  </div>
+
+  <div id="caption-wrap"><div id="caption">If your views look like this...</div></div>
+
+  <div id="step-dots">
+    <div id="dot-0" class="sdot"></div>
+    <div id="dot-1" class="sdot"></div>
+    <div id="dot-2" class="sdot"></div>
+    <div id="dot-3" class="sdot"></div>
+  </div>
+</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script>
+(function () {
+  const SPEC = __SPEC__;
+  const gsap = window.gsap;
+  const tl = gsap.timeline({ paused: true });
+
+  if (SPEC.studio_glow === false) {
+    document.getElementById('bg-glow').style.display = 'none';
+  }
+  document.getElementById('hook-pill').textContent = SPEC.hook || 'Stop k*lling your views';
+  document.getElementById('axis-end').textContent = SPEC.video_length || '0:54';
+  const steps = SPEC.steps || ['1. Risers', '2. Impacts', '3. Keyframes'];
+  document.getElementById('step-title-1').textContent = steps[0];
+  document.getElementById('step-title-2').textContent = steps[1];
+  document.getElementById('step-title-3').textContent = steps[2];
+  const vc = SPEC.viral_cards || ['704K', '20.7M', '33.1M'];
+  document.getElementById('vc-v0').textContent = vc[0];
+  document.getElementById('vc-v1').textContent = vc[1];
+  document.getElementById('vc-v2').textContent = vc[2];
+  document.getElementById('kf-clip-name').textContent = SPEC.clip_name || 'Linked_Comp_02.mov';
+
+  const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
+  const lowViews = Number(SPEC.low_views ?? 479);
+  const highViews = Number(SPEC.high_views ?? 1127928);
+  const viewsEl = document.getElementById('views-num');
+  viewsEl.textContent = fmtInt(lowViews);
+
+  // Build deterministic stereo waveform bars
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  }
+
+  // 1) Riser stereo waveform (growing amplitude from left -> right)
+  const riserSvg = document.getElementById('riser-svg');
+  const miniSvg = document.getElementById('mini-riser-svg');
+  riserSvg.appendChild(el('line', { x1: 0, y1: 112, x2: 860, y2: 112, stroke: 'rgba(134,255,156,0.22)', 'stroke-width': 2 }));
+  riserSvg.appendChild(el('line', { x1: 0, y1: 278, x2: 860, y2: 278, stroke: 'rgba(134,255,156,0.22)', 'stroke-width': 2 }));
+  const N_BARS = 84;
+  for (let i = 0; i < N_BARS; i++) {
+    const u = i / (N_BARS - 1);
+    const jitter = 0.72 + 0.28 * Math.abs(Math.sin(i * 1.93 + 0.4) * Math.cos(i * 0.71));
+    const h = (8 + 72 * Math.pow(u, 1.55)) * jitter;
+    const x = 18 + u * 824;
+    const col = u > 0.72 ? '#8bff9c' : '#45f574';
+    riserSvg.appendChild(el('rect', { x: (x - 3.5).toFixed(1), y: (112 - h).toFixed(1), width: 7, height: (h * 2).toFixed(1), rx: 3.5, fill: col, opacity: (0.65 + 0.35 * u).toFixed(2) }));
+    riserSvg.appendChild(el('rect', { x: (x - 3.5).toFixed(1), y: (278 - h * 0.92).toFixed(1), width: 7, height: (h * 1.84).toFixed(1), rx: 3.5, fill: col, opacity: (0.62 + 0.38 * u).toFixed(2) }));
+
+    const mh = (4 + 20 * Math.pow(u, 1.4)) * jitter;
+    const mx = 10 + u * 790;
+    miniSvg.appendChild(el('rect', { x: (mx - 3).toFixed(1), y: (28 - mh).toFixed(1), width: 6, height: (mh * 2).toFixed(1), rx: 3, fill: '#2dd4bf', opacity: 0.9 }));
+  }
+
+  // 2) Impact stereo waveform (huge transient peak near left edge tapering smoothly)
+  const impSvg = document.getElementById('impact-svg');
+  impSvg.appendChild(el('line', { x1: 0, y1: 112, x2: 860, y2: 112, stroke: 'rgba(167,139,250,0.22)', 'stroke-width': 2 }));
+  impSvg.appendChild(el('line', { x1: 0, y1: 278, x2: 860, y2: 278, stroke: 'rgba(167,139,250,0.22)', 'stroke-width': 2 }));
+  for (let i = 0; i < N_BARS; i++) {
+    const u = i / (N_BARS - 1);
+    const jitter = 0.74 + 0.26 * Math.abs(Math.sin(i * 2.31 + 1.2) * Math.cos(i * 0.89));
+    // Sharp peak at u = 0.08 decaying exponentially
+    const peak = u < 0.08 ? Math.pow(u / 0.08, 0.55) : Math.exp(-(u - 0.08) * 3.8);
+    const h = (5 + 78 * peak) * jitter;
+    const x = 56 + u * 786;
+    const col = u < 0.22 ? '#a78bfa' : '#60a5fa';
+    impSvg.appendChild(el('rect', { x: (x - 3.5).toFixed(1), y: (112 - h).toFixed(1), width: 7, height: (h * 2).toFixed(1), rx: 3.5, fill: col, opacity: (0.45 + 0.55 * peak).toFixed(2) }));
+    impSvg.appendChild(el('rect', { x: (x - 3.5).toFixed(1), y: (278 - h * 0.95).toFixed(1), width: 7, height: (h * 1.9).toFixed(1), rx: 3.5, fill: col, opacity: (0.42 + 0.58 * peak).toFixed(2) }));
+  }
+
+  // Prepare SVG stroke-dash draw lengths
+  function prepPath(id) {
+    const p = document.getElementById(id);
+    const L = p.getTotalLength();
+    p.style.strokeDasharray = L;
+    p.style.strokeDashoffset = L;
+    return p;
+  }
+  const pinkLine = prepPath('pink-line');
+  const dipCircle = prepPath('dip-circle');
+  const greenLine = prepPath('green-line');
+  const chk1 = prepPath('chk-1');
+  const chk2 = prepPath('chk-2');
+  const chk3 = prepPath('chk-3');
+
+  const capEl = document.getElementById('caption');
+  const CAPTIONS = [
+    [0.00, 'If your views look like this...'],
+    [1.50, 'add these 3 editing tricks.'],
+    [2.65, "Stretch viewers' attention span"],
+    [3.70, 'for what comes next.'],
+    [4.85, 'Hit cuts with stereo impacts'],
+    [5.85, 'so viewers never get bored.'],
+    [7.05, 'Animate scale & position'],
+    [8.05, 'for a pro, polished look.'],
+  ];
+  function syncCaption() {
+    const t = tl.time();
+    let txt = CAPTIONS[0][1];
+    for (let i = 0; i < CAPTIONS.length; i++) {
+      if (t >= CAPTIONS[i][0] - 0.001) txt = CAPTIONS[i][1];
+    }
+    capEl.textContent = txt;
+  }
+  tl.eventCallback('onUpdate', syncCaption);
+  CAPTIONS.forEach(([at]) => {
+    if (at > 0) {
+      tl.fromTo(capEl, { scale: 0.94, opacity: 0.72 }, { scale: 1, opacity: 1, duration: 0.16, ease: 'power2.out' }, at);
+    }
+  });
+
+  function setDot(activeIdx, at) {
+    for (let i = 0; i < 4; i++) {
+      tl.to(`#dot-${i}`, {
+        width: i === activeIdx ? 42 : 14,
+        backgroundColor: i === activeIdx ? '#22e568' : 'rgba(255,255,255,0.22)',
+        duration: 0.25,
+        ease: 'power2.out',
+      }, at);
+    }
+  }
+
+  // ---------------- BEAT 0: HOOK + RETENTION FLIP (0.0 -> 2.55s) ----------------
+  setDot(0, 0);
+  tl.to('#hook-pill', { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: 'back.out(1.6)' }, 0.05);
+  tl.fromTo('#stage-0', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.12);
+  tl.to(pinkLine, { strokeDashoffset: 0, duration: 0.72, ease: 'power2.out' }, 0.35);
+  tl.to(dipCircle, { strokeDashoffset: 0, duration: 0.42, ease: 'power2.inOut' }, 0.95);
+
+  // Flip to viral retention card at t = 1.50s
+  const vState = { val: lowViews };
+  tl.to('#low-curve-grp', { opacity: 0, duration: 0.25 }, 1.48);
+  tl.to('#high-curve-grp', { opacity: 1, duration: 0.25 }, 1.54);
+  tl.to('#ret-badge-low', { opacity: 0, duration: 0.20 }, 1.48);
+  tl.to('#ret-badge-high', { opacity: 1, duration: 0.22 }, 1.52);
+  tl.to(greenLine, { strokeDashoffset: 0, duration: 0.65, ease: 'power2.out' }, 1.56);
+  tl.to(vState, {
+    val: highViews,
+    duration: 0.72,
+    ease: 'power2.out',
+    onUpdate: () => { viewsEl.textContent = fmtInt(vState.val); },
+  }, 1.52);
+  tl.to('#stage-0', { opacity: 0, y: -36, duration: 0.32, ease: 'power2.in' }, 2.38);
+
+  // ---------------- BEAT 1: 1. RISERS (2.60 -> 4.75s) ----------------
+  setDot(1, 2.60);
+  tl.fromTo('#stage-1', { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' }, 2.60);
+  tl.to(chk1, { strokeDashoffset: 0, duration: 0.36, ease: 'power2.out' }, 2.82);
+  tl.fromTo('#riser-playhead', { x: 18 }, { x: 842, duration: 1.75, ease: 'power1.in' }, 2.75);
+  tl.to('#stage-1', { opacity: 0, y: -36, duration: 0.30, ease: 'power2.in' }, 4.55);
+
+  // ---------------- BEAT 2: 2. IMPACTS (4.80 -> 6.95s) ----------------
+  setDot(2, 4.80);
+  tl.fromTo('#stage-2', { opacity: 0, scale: 0.94, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: 'back.out(1.4)' }, 4.80);
+  // Subtle impact flash right when playhead hits the peak
+  tl.fromTo('#hit-flash', { opacity: 0.85 }, { opacity: 0, duration: 0.45, ease: 'power2.out' }, 5.05);
+  tl.to(chk2, { strokeDashoffset: 0, duration: 0.34, ease: 'power2.out' }, 5.00);
+  tl.fromTo('#impact-playhead', { x: 48 }, { x: 836, duration: 1.72, ease: 'power2.out' }, 4.96);
+  tl.fromTo(['#vc-0', '#vc-1', '#vc-2'], { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.32, stagger: 0.10, ease: 'power2.out' }, 5.15);
+  tl.to('#stage-2', { opacity: 0, y: -36, duration: 0.30, ease: 'power2.in' }, 6.75);
+
+  // ---------------- BEAT 3: 3. KEYFRAMES (7.00 -> 9.20s) ----------------
+  setDot(3, 7.00);
+  tl.fromTo('#stage-3', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' }, 7.00);
+  tl.to(chk3, { strokeDashoffset: 0, duration: 0.35, ease: 'power2.out' }, 7.22);
+
+  const kfTargetScale = Number(SPEC.keyframe_scale ?? 135);
+  const kfTargetX = Number(SPEC.keyframe_x ?? -215);
+  const kfTargetY = Number(SPEC.keyframe_y ?? -461);
+  const kfState = { p: 0 };
+  const orb = document.getElementById('kf-orb');
+  const scEl = document.getElementById('kf-scale-val');
+  const xEl = document.getElementById('kf-x-val');
+  const yEl = document.getElementById('kf-y-val');
+
+  function updateKf() {
+    const u = kfState.p;
+    // Quadratic bezier along M(96,310) Q(210,110) (342,152)
+    const inv = 1 - u;
+    const ox = inv * inv * 96 + 2 * inv * u * 210 + u * u * 342;
+    const oy = inv * inv * 310 + 2 * inv * u * 110 + u * u * 152;
+    const sc = 1 + (kfTargetScale / 100 - 1) * u;
+    orb.setAttribute('transform', `translate(${ox.toFixed(1)},${oy.toFixed(1)}) scale(${sc.toFixed(3)})`);
+    scEl.textContent = `${Math.round(100 + (kfTargetScale - 100) * u)}%`;
+    xEl.textContent = `${Math.round(kfTargetX * u)}`;
+    yEl.textContent = `${Math.round(kfTargetY * u)}`;
+  }
+  updateKf();
+  tl.to(kfState, { p: 1, duration: 1.55, ease: 'power2.inOut', onUpdate: updateKf }, 7.25);
+  tl.fromTo('#kf-playhead', { x: 110 }, { x: 745, duration: 1.55, ease: 'power2.inOut' }, 7.25);
+
+  tl.set({}, {}, __DURATION__);
+  window.__timelines = window.__timelines || {};
+  window.__timelines['main'] = tl;
+})();
+</script>
+</body></html>

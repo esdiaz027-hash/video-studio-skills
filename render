@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export NODE_PATH="$ROOT/kit/node_modules${NODE_PATH:+:$NODE_PATH}"
+exec node "$ROOT/kit/parallel_render.mjs" "$@"
