@@ -1,4 +1,4 @@
-name: Verify Animation Skills
+name: Verify All 26 Video Studio Skills
 
 on:
   push:
@@ -32,5 +32,5 @@ jobs:
       - name: Set up shared kit runtime
         run: bash kit/setup.sh
 
-      - name: Run full verification suite across all 19 skills
+      - name: Run full verification suite across all 26 skills
         run: python3 tests/verify_all.py

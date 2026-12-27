@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install all 20 video-studio-skills into an agent skills directory and set up the shared kit.
+# Install all 26 video-studio-skills into an agent skills directory and set up the shared kit.
 #
 # Usage:
 #   bash install.sh                              # Symlink into ~/.gemini/skills and run kit/setup.sh
@@ -33,7 +33,7 @@ done
 mkdir -p "$TARGET"
 PARENT_DIR="$(cd "$TARGET/.." && pwd)"
 
-echo "==> Installing 20 animation skills into $TARGET (mode: $MODE)"
+echo "==> Installing 26 video-studio skills into $TARGET (mode: $MODE)"
 for skill_dir in "$REPO"/skills/*/; do
   name="$(basename "$skill_dir")"
   dest="$TARGET/$name"
@@ -49,7 +49,7 @@ done
 if [ "$MODE" = "copy" ]; then
   echo "==> Copying shared kit/ into $PARENT_DIR/kit"
   mkdir -p "$PARENT_DIR/kit"
-  for f in package.json setup.sh setup.ps1 anim.py render.mjs words.py; do
+  for f in package.json setup.sh setup.ps1 anim.py render.mjs parallel_render.mjs detect.mjs quality.mjs words.py; do
     cp -f "$REPO/kit/$f" "$PARENT_DIR/kit/$f"
   done
   KIT_DIR="$PARENT_DIR/kit"
@@ -65,4 +65,4 @@ if [ "$SKIP_SETUP" -eq 0 ]; then
   fi
 fi
 
-echo "==> Done! All 20 skills are installed in $TARGET"
+echo "==> Done! All 26 skills are installed in $TARGET"

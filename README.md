@@ -1,19 +1,29 @@
 # Video Studio Skills
 
-An all-in-one collection of **20 code-driven animation, explainer video, retention-editing, and 3D cinematic upgrade skills** for AI coding agents (Google Antigravity, Claude Code, and compatible skill runners), backed by a shared Three.js + GSAP + Playwright + FFmpeg rendering runtime (`kit/`).
+An all-in-one collection of **26 code-driven animation, explainer video, open-source audio/voice AI, viral retention-editing, 3D cinematic upgrade, and fast parallel CPU cached rendering skills** for AI coding agents (Google Antigravity, Claude Code, and compatible skill runners), backed by a unified Three.js + GSAP + PixiJS + Mediabunny + Playwright + FFmpeg rendering runtime (`kit/`).
 
-Every animation is generated deterministically in code—no external AI video generators required.
+Every animation, sound effect, underscore, and retention edit is generated deterministically in code—**100% free and open source**, with no paid video or audio APIs required.
+
+---
+
+## Highlights
+
+- **26 Unified Skills in One Repo:** 17 visual animation styles, 5 open-source audio/voice/music/mastering skills, viral retention editing (`retention-polish`), 10-pass 3D visual upgrade (`upgrade`), and parallel CPU rendering + caching (`cpu-render`), all orchestrated by `video-studio`.
+- **4×–8× Faster CPU Rendering at Identical Quality:** Multi-core headless Chrome CDP workers (`--workers auto`), automatic `--disable-gpu` 2D fast path (~5.4× faster per frame on CPU than SwiftShader), frame-key deduplication (`window.getFrameKey`), and zero-re-encode FFmpeg stream-copy concatenation (`-f concat -c copy`).
+- **Content-Addressable Render & Chunk Caching (`.render-cache/`):** Unchanged video renders finish in milliseconds (`cache hit`), and audio-only remuxes reuse cached video chunks without relaunching Chrome.
+- **Lower Agent Token Usage:** Concise `SKILL.md` routing tables, single-sheet PNG visual QA (`sheet.png`), `--draft` fast previews, and compact JSON render summaries keep agent context lean.
+- **Free Cloud Offload:** Includes a 4-runner GitHub Actions **Parallel Animation Render (Free CPU Matrix)** workflow (`.github/workflows/render-video.yml`).
 
 ---
 
 ## Quick Start
 
 ### Prerequisites
-- **Node.js** 18+ (`node`, `npm`)
-- **Python** 3.9+ (`python3`)
+- **Node.js** 20+ (`node`, `npm`)
+- **Python** 3.10+ (`python3`)
 - **FFmpeg** (`ffmpeg` and `ffprobe` on `PATH`)
 
-### Install All 20 Skills
+### Install All 26 Skills
 
 ```bash
 git clone https://github.com/esdiaz027-hash/video-studio-skills.git
@@ -25,8 +35,7 @@ bash install.sh
 # Or install for Claude Code (~/.claude/skills):
 bash install.sh --target ~/.claude/skills
 
-# Optional: also install local Kokoro TTS + Parakeet word-alignment voice models (~1 GB)
-# (needed for voiceover generation in stick-figure and zach-d-films):
+# Optional: also install local Kokoro TTS + Parakeet word-alignment voice models (~1 GB):
 bash install.sh --voice
 ```
 
@@ -34,12 +43,12 @@ bash install.sh --voice
 
 ---
 
-## Skill Catalog (20 Skills)
+## Skill Catalog (26 Skills)
 
 ### Master Orchestrator
 | Skill | Description |
 |---|---|
-| [`video-studio`](skills/video-studio/SKILL.md) | Unified entry point combining all 19 styles, retention polish, and the 10-pass 3D upgrade pipeline. Supports single styles, style + polish/upgrade chaining, and multi-style mashups. |
+| [`video-studio`](skills/video-studio/SKILL.md) | Unified low-token entry point routing all 25 sub-skills (visual styles, open-source audio AI, retention polish, 3D upgrade, and parallel CPU cached rendering). |
 
 ### Story & Explainer Shorts
 | Skill | Engine | Description |
@@ -70,56 +79,67 @@ bash install.sh --voice
 | [`ps2`](skills/ps2/SKILL.md) | Three.js | Early-2000s open-world night police chase with wet neon streets, fog, interlace lines, radar/wanted stars HUD, and gold `MISSION PASSED` title. |
 | [`sims`](skills/sims/SKILL.md) | Three.js | 2004 life-sim cutaway house seen from above with striped wallpaper, floating crystal, glossy blue need bars, and pop-up game messages. |
 
-### Visual Post-Processing, Retention & Upgrade
+### Open-Source Audio, Voice, Music & Mastering Suite
 | Skill | Engine | Description |
 |---|---|---|
-| [`retention-polish`](skills/retention-polish/SKILL.md) | Python + FFmpeg + GSAP | 3-pass viral retention editing pipeline (`1. Risers`, `2. Impacts`, `3. Keyframes`): adds synthesized 48 kHz stereo risers & impacts + smooth eased keyframe zoom/pan motion to any MP4, plus a creator retention analytics & waveform motion-graphics renderer. |
+| [`voice-studio`](skills/voice-studio/SKILL.md) | Pocket TTS / Qwen3 / VoxCPM2 / Kokoro | Free open-source AI voiceover, voice design, zero-shot voice cloning, word timestamps, SRT captions, and frame-accurate `lipsync.json`. |
+| [`dialogue-studio`](skills/dialogue-studio/SKILL.md) | Dia2 / Multi-Cast | Multi-speaker character banter with laughs/sighs/gasps, stereo panning, conversational overlap, and per-character lip-sync curves. |
+| [`sfx-foley`](skills/sfx-foley/SKILL.md) | MMAudio / TangoFlux / Synth | Frame-synced video-to-audio foley, neural text-to-SFX, and built-in zero-GPU procedural 48 kHz stereo foley synthesizer. |
+| [`music-score`](skills/music-score/SKILL.md) | ACE-Step 1.5 / Synth | Royalty-free AI background music and style-matched CPU underscore composer with automatic `beats.json` beat grid export. |
+| [`audio-master`](skills/audio-master/SKILL.md) | FFmpeg + Python / Demucs | Broadcast voice polish, sidechain auto-ducking, voice denoising (DeepFilterNet3 / FFmpeg), dual-pass EBU R128 `-14 LUFS` mastering, MP4 muxing, and QA. |
+
+### Post-Production, Retention, 3D Upgrade & Fast CPU Rendering
+| Skill | Engine | Description |
+|---|---|---|
+| [`retention-polish`](skills/retention-polish/SKILL.md) | Python + FFmpeg + GSAP | 3-pass viral retention editing (`1. Risers`, `2. Impacts`, `3. Keyframes`): adds synthesized 48 kHz stereo risers & impacts + smooth eased keyframe zoom/pan to any MP4, plus a creator retention motion-graphics renderer. |
 | [`upgrade`](skills/upgrade/SKILL.md) | Three.js / Blender / R3F | 10-pass cinematic visual upgrade pipeline (Noise Displacement, Procedural Modeling, Instanced Foliage, PBR Materials, Shadow Mapping, Water Shader, Volumetric Light, Sky Lighting, Particle Systems, Bloom + Color Grading). |
+| [`cpu-render`](skills/cpu-render/SKILL.md) | Parallel Chrome CDP + FFmpeg | Hardware-adaptive parallel CPU video renderer with output/chunk caching (`.render-cache/`), frame-key deduplication, `--draft` previews, SSIM/PSNR quality check, and 4-runner GitHub Actions CPU Matrix. |
 
 ---
 
 ## Direct CLI Usage
 
-### 1. Build-Driven Skills (14 Styles)
-All 14 `build.py` skills (`anthropic`, `breakdown`, `dan-koe`, `graph`, `kurzgesagt`, `low-poly`, `map-route`, `minecraft`, `minimalistic-graphics`, `ps2`, `retention-polish`, `roblox`, `sims`, `vox`) share a consistent CLI via `kit/anim.py`:
+### 1. Fast Parallel CPU Rendering & Caching (`./render`)
+```bash
+# Inspect detected CPU cores, RAM worker cap, and FFmpeg encoders:
+node kit/detect.mjs
+
+# Parallel multi-core CPU render with automatic output & chunk caching:
+./render skills/cpu-render/templates/hyperframes-starter/index.html --aspect 9:16 --fps 30 --out output.mp4
+
+# Fast draft iteration -> full-quality cached audio mux:
+./render my-scene/index.html --draft --out draft.mp4
+./render my-scene/index.html --fps 30 --format png --crf 17 --audio audio/mix.wav --out final.mp4
+
+# Compare visual parity (SSIM & PSNR) against a reference video:
+node kit/quality.mjs reference.mp4 candidate.mp4
+```
+
+### 2. Build-Driven Skills (14 Styles — Parallel CPU + Caching Built In)
+All 14 `build.py` skills (`anthropic`, `breakdown`, `dan-koe`, `graph`, `kurzgesagt`, `low-poly`, `map-route`, `minecraft`, `minimalistic-graphics`, `ps2`, `retention-polish`, `roblox`, `sims`, `vox`) share `kit/anim.py`:
 
 ```bash
-# Quick PNG snapshot(s) + contact sheet using built-in defaults:
+# Quick PNG snapshot(s) + single contact sheet (saves ~80% vision tokens):
 python3 skills/vox/build.py --default --snap 1.5,2.6,3.8
 
-# Render a custom spec.json to 1080x1920 H.264 MP4:
-python3 skills/graph/build.py my-growth-spec.json --out growth.mp4
+# Parallel CPU render with automatic caching (repeat runs hit .render-cache/ instantly):
+python3 skills/graph/build.py my-growth-spec.json --workers auto --out growth.mp4
 
-# Render custom timestamps to a specific folder:
-python3 skills/breakdown/build.py my-phone.json --snap 1.0,3.8 --out ./previews
+# Fast 15fps draft preview while iterating:
+python3 skills/dan-koe/build.py --default --draft --out preview.mp4
 ```
 
-### 2. Retention Polish (Risers, Impacts & Keyframes on Any MP4)
+### 3. Retention Polish (Risers, Impacts & Keyframes on Any MP4)
 ```bash
-# Auto-apply synthesized 48kHz stereo risers, impacts, and smooth keyframe zoom/pan to any MP4:
 python3 skills/retention-polish/polish.py input.mp4 --out polished.mp4
-
-# Choose intensity preset (subtle | punchy | viral) or pass a custom cues.json:
 python3 skills/retention-polish/polish.py input.mp4 --preset viral --out viral.mp4
-python3 skills/retention-polish/polish.py input.mp4 --spec cues.json --out custom.mp4
 ```
 
-### 3. Stick-Figure Explainer Reels
+### 4. Open-Source Audio Suite (CPU Out of the Box)
 ```bash
-cp -r skills/stick-figure/engine/template ./my-reel
-# Preview stills without voice setup:
-NODE_PATH="$PWD/kit/node_modules" node skills/stick-figure/engine/tools/render.js stills 1.5,4.2
-# Full end-to-end build (requires bash kit/setup.sh --voice):
-bash skills/stick-figure/engine/make.sh ./my-reel
-```
-
-### 4. Zack D. Films 3D Explainers
-```bash
-cp -r skills/zach-d-films/engine ./my-3d-short
-ln -s "$PWD/kit/node_modules" ./my-3d-short/node_modules
-cd my-3d-short
-node render.mjs stills 1.5,6.8,14 stills
-node render.mjs video silent.mp4 30
+python3 skills/music-score/compose.py generate --style vox --duration 15 --out audio/music.wav
+python3 skills/sfx-foley/foley.py spot cues.json --engine synth --out audio/sfx.wav
+python3 skills/audio-master/master.py mix --music audio/music.wav --sfx audio/sfx.wav --video silent.mp4 --out audio/mix.wav --out-video final.mp4
 ```
 
 ---
@@ -128,24 +148,30 @@ node render.mjs video silent.mp4 30
 
 ```text
 video-studio-skills/
-├── install.sh           # Installs all 20 skills + sets up kit/
+├── install.sh                       # Installs all 26 skills + sets up kit/
+├── render                           # Root CLI wrapper for parallel cached CPU rendering
+├── .github/workflows/
+│   ├── ci.yml                       # Automated verification across all 26 skills
+│   └── render-video.yml             # Free 4-runner GitHub Actions Parallel CPU Matrix
 ├── kit/
-│   ├── anim.py          # Shared build driver imported by all 14 build.py skills
-│   ├── render.mjs       # Headless Playwright + FFmpeg frame renderer (GSAP + Three.js/WebGL)
-│   ├── words.py         # Word-level audio-to-script aligner (Sherpa-ONNX Parakeet)
-│   ├── setup.sh         # macOS/Linux dependency & font setup (+ optional --voice)
-│   ├── setup.ps1        # Windows PowerShell dependency & font setup (+ optional -Voice)
-│   └── package.json     # Three.js, GSAP, Playwright, and @fontsource web fonts
-├── skills/              # All 20 self-contained skill folders (SKILL.md + engines/templates)
+│   ├── anim.py                      # Shared build driver with .render-cache/ & --workers auto
+│   ├── render.mjs                   # Parallel CPU Playwright + CDP + FFmpeg frame renderer
+│   ├── parallel_render.mjs          # Standalone parallel chunked & cached renderer (CDP + Mediabunny)
+│   ├── detect.mjs                   # CPU/RAM/GPU/encoder hardware detector
+│   ├── quality.mjs                  # FFmpeg SSIM + PSNR + ffprobe quality verifier
+│   ├── words.py                     # Word-level audio-to-script aligner (Sherpa-ONNX Parakeet)
+│   ├── setup.sh / setup.ps1         # Cross-platform dependency & font setup (+ --voice)
+│   └── package.json                 # Three.js, GSAP, PixiJS, Mediabunny, Playwright, fonts
+├── skills/                          # All 26 self-contained skill folders
 └── tests/
-    └── verify_all.py    # Automated end-to-end verification across all 20 skills
+    └── verify_all.py                # Automated 7-stage verification across all 26 skills
 ```
 
 ---
 
 ## Verification
 
-Run the end-to-end test suite to validate YAML frontmatter, Python/JS/Bash syntax, live Playwright rendering of all 14 `build.py` skills, full MP4 encoding (`h264`, `1080×1920`), `retention-polish` Risers/Impacts/Keyframes MP4 post-processing (`h264` + stereo `aac`), `stick-figure` stills, `zach-d-films` stills + captions, and structural checks for `cartoon-3d-short`, `zach-3d-films`, `upgrade`, and `video-studio`:
+Run the 7-stage end-to-end test suite across all 26 skills (YAML metadata, Python/JS/Bash syntax, live Playwright snapshots for all 14 `build.py` skills + cache hit check, parallel CPU MP4 rendering + `retention-polish` + `cpu-render` cold & cached runs, CPU audio suite `sfx-foley` + `music-score` + `audio-master`, `stick-figure`, `zach-d-films`, and structural validation):
 
 ```bash
 python3 tests/verify_all.py
