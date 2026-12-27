@@ -1,8 +1,8 @@
 # Video Studio Skills
 
-An all-in-one collection of **19 code-driven animation, explainer video, and 3D cinematic upgrade skills** for AI coding agents (Google Antigravity, Claude Code, and compatible skill runners), backed by a shared Three.js + GSAP + Playwright + FFmpeg rendering runtime (`kit/`).
+An all-in-one collection of **24 code-driven animation, explainer video, free open-source audio/voice AI, and 3D cinematic upgrade skills** for AI coding agents (Google Antigravity, Claude Code, and compatible skill runners), backed by a shared Three.js + GSAP + Playwright + FFmpeg rendering runtime (`kit/`).
 
-Every animation is generated deterministically in code—no external AI video generators required.
+Every animation is generated deterministically in code, and every voiceover, dialogue, sound effect, and music underscore runs on **100% free, commercially permissive (Apache-2.0 / MIT) local open-source audio AI models**—no paid APIs required.
 
 ---
 
@@ -13,7 +13,7 @@ Every animation is generated deterministically in code—no external AI video ge
 - **Python** 3.9+ (`python3`)
 - **FFmpeg** (`ffmpeg` and `ffprobe` on `PATH`)
 
-### Install All 19 Skills
+### Install All 24 Skills
 
 ```bash
 git clone https://github.com/esdiaz027-hash/video-studio-skills.git
@@ -25,21 +25,31 @@ bash install.sh
 # Or install for Claude Code (~/.claude/skills):
 bash install.sh --target ~/.claude/skills
 
-# Optional: also install local Kokoro TTS + Parakeet word-alignment voice models (~1 GB)
-# (needed for voiceover generation in stick-figure and zach-d-films):
-bash install.sh --voice
+# Optional audio/voice AI setup profiles:
+bash install.sh --voice      # Kokoro-82M TTS + Parakeet word alignment (~1 GB, CPU)
+bash install.sh --voice-pro  # + Kyutai Pocket TTS (fast CPU voice cloning, MIT)
+bash install.sh --audio-gpu  # + Qwen3-TTS, VoxCPM2 (48 kHz), DeepFilterNet3 (GPU)
 ```
 
-> **Windows (PowerShell):** Run `powershell -ExecutionPolicy Bypass -File .\kit\setup.ps1` (add `-Voice` for local TTS/ASR models), then symlink or copy `skills/*` alongside `kit/`.
+> **Windows (PowerShell):** Run `powershell -ExecutionPolicy Bypass -File .\kit\setup.ps1` (add `-Voice`, `-VoicePro`, or `-AudioGpu` for local TTS/audio AI), then symlink or copy `skills/*` alongside `kit/`.
 
 ---
 
-## Skill Catalog (19 Skills)
+## Skill Catalog (24 Skills)
 
 ### Master Orchestrator
 | Skill | Description |
 |---|---|
-| [`video-studio`](skills/video-studio/SKILL.md) | Unified entry point combining all 18 styles and the 10-pass 3D upgrade pipeline. Supports single styles, style + upgrade chaining, and multi-style mashups. |
+| [`video-studio`](skills/video-studio/SKILL.md) | Unified entry point combining all 23 sub-skills (18 visual styles/upgrades + 5 open-source audio/voice AI skills). Supports single styles, full audiovisual pipelines, style + upgrade chaining, and multi-style mashups. |
+
+### Free Open-Source Audio, Voice & Sound Design AI (5 Skills)
+| Skill | Open-Source Models & License | Hardware | Description |
+|---|---|---|---|
+| [`voice-studio`](skills/voice-studio/SKILL.md) | **Pocket TTS** (MIT), **Qwen3-TTS** (Apache-2.0), **VoxCPM2** (Apache-2.0), **Kokoro-82M** (Apache-2.0) | CPU or GPU | Multi-engine AI narration, natural-language **Voice Design**, zero-shot **Voice Cloning**, voice blending, word alignment, SRT captions, and frame-accurate `lipsync.json` mouth curves. |
+| [`dialogue-studio`](skills/dialogue-studio/SKILL.md) | **Dia2** (Apache-2.0) + Multi-Cast Qwen3 / Pocket / Kokoro | GPU or CPU | Multi-speaker character dialogue (`[S1]`/`[S2]`) with non-verbal acting (`(laughs)`, `(sighs)`, `(gasps)`), conversational overlap, stereo panning, and per-character `lipsync_<speaker>.json`. |
+| [`sfx-foley`](skills/sfx-foley/SKILL.md) | **MMAudio** (MIT), **TangoFlux** (Apache-2.0), Built-in Procedural Foley Synth | GPU or CPU | Frame-synchronized **Video-to-Audio** foley directly from silent `.mp4` animations, neural **Text-to-SFX** cue sheets, and zero-GPU procedural spot SFX (`whoosh`, `impact`, `spark`, `pop`, etc.). |
+| [`music-score`](skills/music-score/SKILL.md) | **ACE-Step 1.5** (MIT) + Built-in Procedural Underscore Composer | GPU (<4 GB) or CPU | Commercial-grade local AI music & instant CPU underscores with curated style presets for all 18 visual skills + `beats.json` beat-grid export for beat-locked cuts. |
+| [`audio-master`](skills/audio-master/SKILL.md) | **FFmpeg EBU R128** + optional **DeepFilterNet3** (MIT/Apache-2.0) & **Demucs** (MIT) | **CPU (zero installs)** | Voice polish & denoising, intelligent sidechain auto-ducking of music under voice, stem separation, lip-sync & onset beat detection, `-14 LUFS` mastering, MP4 muxing, and automated `audio_qa.json`. |
 
 ### Story & Explainer Shorts
 | Skill | Engine | Description |
@@ -93,16 +103,38 @@ python3 skills/graph/build.py my-growth-spec.json --out growth.mp4
 python3 skills/breakdown/build.py my-phone.json --snap 1.0,3.8 --out ./previews
 ```
 
-### 2. Stick-Figure Explainer Reels
+### 2. Free Open-Source Audio & Voice AI Pipeline
+```bash
+# Check installed open-source audio/voice engines:
+python3 skills/voice-studio/generate.py --doctor
+python3 skills/sfx-foley/foley.py doctor
+python3 skills/music-score/compose.py doctor
+
+# Generate AI voiceover + word alignment + 30fps lip-sync curve (Pocket TTS / Qwen3-TTS / VoxCPM2 / Kokoro):
+python3 skills/voice-studio/generate.py script.json --engine auto --align --lipsync --out audio/vo.wav
+
+# Generate spot SFX stem (TangoFlux GPU or built-in instant CPU synth) or video-synced foley (MMAudio):
+python3 skills/sfx-foley/foley.py spot cues.json --engine auto --out audio/sfx_stem.wav
+
+# Compose a style-matched underscore + beat grid (ACE-Step 1.5 or built-in instant CPU composer):
+python3 skills/music-score/compose.py generate --style vox --duration 30 --out audio/music.wav
+
+# Broadcast mix (auto-ducked music, -14 LUFS master) + mux directly onto any rendered animation MP4:
+python3 skills/audio-master/master.py mix \
+  --vo audio/vo.wav --music audio/music.wav --sfx audio/sfx_stem.wav \
+  --video silent.mp4 --out audio/mix.wav --out-video final.mp4
+```
+
+### 3. Stick-Figure Explainer Reels
 ```bash
 cp -r skills/stick-figure/engine/template ./my-reel
 # Preview stills without voice setup:
 NODE_PATH="$PWD/kit/node_modules" node skills/stick-figure/engine/tools/render.js stills 1.5,4.2
-# Full end-to-end build (requires bash kit/setup.sh --voice):
-bash skills/stick-figure/engine/make.sh ./my-reel
+# Full end-to-end build (supports kokoro, pocket, qwen3, voxcpm, elevenlabs, or a WAV/MP3 path):
+bash skills/stick-figure/engine/make.sh ./my-reel pocket
 ```
 
-### 3. Zack D. Films 3D Explainers
+### 4. Zack D. Films 3D Explainers
 ```bash
 cp -r skills/zach-d-films/engine ./my-3d-short
 ln -s "$PWD/kit/node_modules" ./my-3d-short/node_modules
@@ -117,24 +149,24 @@ node render.mjs video silent.mp4 30
 
 ```text
 video-studio-skills/
-├── install.sh           # Installs all 19 skills + sets up kit/
+├── install.sh           # Installs all 24 skills + sets up kit/
 ├── kit/
 │   ├── anim.py          # Shared build driver imported by all 13 build.py skills
 │   ├── render.mjs       # Headless Playwright + FFmpeg frame renderer (GSAP + Three.js/WebGL)
 │   ├── words.py         # Word-level audio-to-script aligner (Sherpa-ONNX Parakeet)
-│   ├── setup.sh         # macOS/Linux dependency & font setup (+ optional --voice)
-│   ├── setup.ps1        # Windows PowerShell dependency & font setup (+ optional -Voice)
+│   ├── setup.sh         # macOS/Linux dependency & font setup (+ --voice / --voice-pro / --audio-gpu)
+│   ├── setup.ps1        # Windows PowerShell dependency & font setup (+ -Voice / -VoicePro / -AudioGpu)
 │   └── package.json     # Three.js, GSAP, Playwright, and @fontsource web fonts
-├── skills/              # All 19 self-contained skill folders (SKILL.md + engines/templates)
+├── skills/              # All 24 self-contained skill folders (SKILL.md + engines/templates)
 └── tests/
-    └── verify_all.py    # Automated end-to-end verification across all 19 skills
+    └── verify_all.py    # Automated end-to-end verification across all 24 skills
 ```
 
 ---
 
 ## Verification
 
-Run the end-to-end test suite to validate YAML frontmatter, Python/JS/Bash syntax, live Playwright rendering of all 13 `build.py` skills, full MP4 encoding (`h264`, `1080×1920`), `stick-figure` stills, `zach-d-films` stills + captions, and structural checks for `cartoon-3d-short`, `zach-3d-films`, `upgrade`, and `video-studio`:
+Run the end-to-end test suite to validate YAML frontmatter, Python/JS/Bash syntax, live Playwright rendering of all 13 `build.py` skills, full MP4 encoding (`h264`, `1080×1920`), `stick-figure` stills, `zach-d-films` stills + captions, structural checks for `cartoon-3d-short`, `zach-3d-films`, `upgrade`, and `video-studio`, and live audio synthesis + broadcast `-14 LUFS` mastering + lip-sync/beat extraction + MP4 audio muxing across all 5 audio/voice AI skills:
 
 ```bash
 python3 tests/verify_all.py

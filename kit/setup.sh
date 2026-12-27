@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
 # Shared setup for video-studio-skills:
-#   bash kit/setup.sh           # JS/WebGL/font dependencies + Playwright Chromium
-#   bash kit/setup.sh --voice   # Also installs Python voice venv + Kokoro & Parakeet models (~1 GB)
+#   bash kit/setup.sh              # JS/WebGL/font dependencies + Playwright Chromium
+#   bash kit/setup.sh --voice      # Also installs Python voice venv + Kokoro & Parakeet models (~1 GB)
+#   bash kit/setup.sh --voice-pro  # Includes --voice + Kyutai Pocket TTS (CPU voice cloning, MIT)
+#   bash kit/setup.sh --audio-gpu  # Includes --voice-pro + Qwen3-TTS, VoxCPM2 & DeepFilterNet3 (GPU)
 set -euo pipefail
 
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VOICE=0
+VOICE_PRO=0
+AUDIO_GPU=0
 for arg in "$@"; do
   case "$arg" in
-    --voice) VOICE=1 ;;
+    --voice)     VOICE=1 ;;
+    --voice-pro) VOICE=1; VOICE_PRO=1 ;;
+    --audio-gpu) VOICE=1; VOICE_PRO=1; AUDIO_GPU=1 ;;
     -h|--help)
-      echo "Usage: bash kit/setup.sh [--voice]"
-      echo "  (default)  Install Three.js, GSAP, Playwright, fonts, and Chromium"
-      echo "  --voice    Also create kit/.venv and download Kokoro TTS + Parakeet ASR models (~1 GB)"
+      echo "Usage: bash kit/setup.sh [--voice | --voice-pro | --audio-gpu]"
+      echo "  (default)    Install Three.js, GSAP, Playwright, fonts, and Chromium"
+      echo "  --voice      Also create kit/.venv and download Kokoro TTS + Parakeet ASR models (~1 GB)"
+      echo "  --voice-pro  Also install Kyutai Pocket TTS for fast CPU voice cloning (MIT)"
+      echo "  --audio-gpu  Also install Qwen3-TTS, VoxCPM2 (Apache-2.0) and DeepFilterNet3 for GPU audio AI"
       exit 0
       ;;
   esac
@@ -81,6 +89,21 @@ if [ "$VOICE" -eq 1 ]; then
     echo "==> Downloading Sherpa-ONNX Parakeet word-alignment model..."
     curl -fL "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2" \
       | tar -xjf - -C "$KIT/models"
+  fi
+
+  if [ "$VOICE_PRO" -eq 1 ]; then
+    echo "==> Installing Kyutai Pocket TTS (MIT, CPU voice cloning)..."
+    "$KIT/.venv/bin/pip" install pocket-tts scipy
+  fi
+
+  if [ "$AUDIO_GPU" -eq 1 ]; then
+    echo "==> Installing GPU open-source audio AI stack (Qwen3-TTS, VoxCPM2, DeepFilterNet3)..."
+    "$KIT/.venv/bin/pip" install -U qwen-tts voxcpm deepfilternet
+    echo "    Optional GPU repos (install in isolated venvs if needed):"
+    echo "      - Dia2 (2-speaker dialogue):     git clone https://github.com/nari-labs/dia2.git && cd dia2 && uv sync"
+    echo "      - MMAudio (video-to-audio SFX):  git clone https://github.com/hkchengrex/MMAudio.git && cd MMAudio && pip install -e ."
+    echo "      - TangoFlux (text-to-SFX):       pip install git+https://github.com/declare-lab/TangoFlux"
+    echo "      - ACE-Step 1.5 (AI music):       git clone https://github.com/ACE-Music/ACE-Step-1.5.git && cd ACE-Step-1.5 && uv sync"
   fi
 fi
 
